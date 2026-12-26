@@ -35,6 +35,7 @@ create or replace function public.cmo_count(d jsonb, k text)
 returns integer
 language sql
 immutable
+set search_path = public
 as $$
   select case when jsonb_typeof(d -> k) = 'array' then jsonb_array_length(d -> k) else 0 end;
 $$;
@@ -94,6 +95,10 @@ begin
   return new;
 end;
 $$;
+
+-- 這兩個函式只給 trigger 自動執行，不能從外面直接呼叫
+revoke execute on function public.app_state_keep_history() from public, anon, authenticated;
+revoke execute on function public.app_state_guard() from public, anon, authenticated;
 
 drop trigger if exists app_state_keep_history on public.app_state;
 drop trigger if exists app_state_b_history on public.app_state;
